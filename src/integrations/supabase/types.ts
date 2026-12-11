@@ -832,6 +832,14 @@ export type Database = {
           xp: number
         }[]
       }
+      get_community_like_summaries: {
+        Args: { _screenshot_ids: string[] }
+        Returns: {
+          like_count: number
+          liked_by_me: boolean
+          screenshot_id: string
+        }[]
+      }
       get_leaderboard: {
         Args: { _limit?: number }
         Returns: {

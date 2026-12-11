@@ -58,8 +58,8 @@ Deno.serve(async (req) => {
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     req.headers.get("cf-connecting-ip") ??
     null;
-  const audit = (kind: string, detail: string) =>
-    admin.from("security_events").insert({ kind, actor: email, detail, ip });
+  const audit = (kind: string, detail: string, actor = "authenticated_user") =>
+    admin.from("security_events").insert({ kind, actor, detail, ip });
 
   // 2. Only admins / super admins may use this flow.
   const { data: roleRows, error: roleErr } = await admin
@@ -97,7 +97,8 @@ Deno.serve(async (req) => {
 
   await audit(
     "admin_action",
-    `Password changed by ${role} ${email} at ${new Date().toISOString()} (current password verified)`,
+    `Password changed by ${role} at ${new Date().toISOString()} (current password verified)`,
+    role,
   );
 
   return json({ ok: true });

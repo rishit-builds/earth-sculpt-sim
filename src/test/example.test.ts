@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { DISCOVER_LOCATIONS } from "@/lib/discover-locations";
 import { DISCOVER_LOCATION_PROFILES, REAL_EARTH_LOCATIONS, getLocationSeed } from "@/lib/real-earth-locations";
+import { toCsv } from "@/lib/admin/admin-data";
 
 describe("Discover location profiles", () => {
   it("provides a matching Explore profile for every Discover card", () => {
@@ -29,5 +30,20 @@ describe("Discover location profiles", () => {
     expect(DISCOVER_LOCATION_PROFILES.dudhsagar?.biomeBase).toBe("dudhsagar");
     expect(REAL_EARTH_LOCATIONS.himalayas?.name).toBe("Himalayas");
     expect(REAL_EARTH_LOCATIONS.grandcanyon?.name).toBe("Grand Canyon");
+  });
+});
+
+describe("CSV exports", () => {
+  it("keeps user-controlled formula strings inert while preserving numeric values", () => {
+    expect(toCsv([{
+      equals: "=1+1",
+      plus: "+1+1",
+      minus: "-cmd",
+      at: "@SUM",
+      spaced: " \t=2+2",
+      amount: -42,
+    }])).toBe(
+      `equals,plus,minus,at,spaced,amount\n"'=1+1","'+1+1","'-cmd","'@SUM","' \t=2+2","-42"`,
+    );
   });
 });

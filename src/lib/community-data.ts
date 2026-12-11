@@ -72,14 +72,11 @@ export async function fetchLeaderboard(limit = 20): Promise<LeaderboardEntry[]> 
 }
 
 export async function fetchScreenshots(): Promise<CommunityShot[]> {
-  const [{ data: shots, error }, { data: auth }] = await Promise.all([
-    supabase
-      .from("community_screenshots")
-      .select("id, user_id, title, image_url, biome, created_at")
-      .order("created_at", { ascending: false })
-      .limit(48),
-    supabase.auth.getUser(),
-  ]);
+  const { data: shots, error } = await supabase
+    .from("community_screenshots")
+    .select("id, user_id, title, image_url, biome, created_at")
+    .order("created_at", { ascending: false })
+    .limit(48);
   if (error) throw error;
   const rows = shots ?? [];
   if (!rows.length) return [];
@@ -87,14 +84,14 @@ export async function fetchScreenshots(): Promise<CommunityShot[]> {
   const ids = [...new Set(rows.map((r) => r.user_id))];
   const [{ data: profiles }, { data: likes }] = await Promise.all([
     supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids),
-    supabase.from("community_likes").select("screenshot_id, user_id"),
+    supabase.rpc("get_community_like_summaries", { _screenshot_ids: rows.map((row) => row.id) }),
   ]);
 
   const byUser = new Map((profiles ?? []).map((p) => [p.id, p]));
-  const me = auth.user?.id;
+  const byScreenshot = new Map((likes ?? []).map((like) => [like.screenshot_id, like]));
 
   return rows.map((s) => {
-    const mine = (likes ?? []).filter((l) => l.screenshot_id === s.id);
+    const likeSummary = byScreenshot.get(s.id);
     return {
       id: s.id,
       userId: s.user_id,
@@ -103,8 +100,8 @@ export async function fetchScreenshots(): Promise<CommunityShot[]> {
       title: s.title,
       imageUrl: s.image_url,
       biome: s.biome,
-      likes: mine.length,
-      likedByMe: !!me && mine.some((l) => l.user_id === me),
+      likes: likeSummary?.like_count ?? 0,
+      likedByMe: likeSummary?.liked_by_me ?? false,
       createdAt: s.created_at,
     };
   });

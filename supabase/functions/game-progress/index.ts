@@ -8,15 +8,6 @@ import { z } from "npm:zod@3";
  * only allow reads, so every mutation must pass the rules enforced here.
  */
 
-// Server-known XP table. The client sends an action name, never an amount.
-const XP_ACTIONS: Record<string, number> = {
-  terrain_generated: 5,
-  collectible_found: 5,
-  landmark_visited: 10,
-  screenshot_shared: 15,
-  mod_published: 25,
-};
-
 const DAILY_REWARD_XP = 50;
 
 // Server-verified unlock criteria per achievement code.
@@ -37,7 +28,6 @@ const CRITERIA: Record<string, (c: Ctx) => boolean> = {
 };
 
 const BodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("award_xp"), reason: z.enum(Object.keys(XP_ACTIONS) as [string, ...string[]]) }),
   z.object({ action: z.literal("claim_daily_reward") }),
   z.object({ action: z.literal("unlock_achievement"), code: z.string().min(1).max(64) }),
   z.object({ action: z.literal("grant_xp"), user_id: z.string().uuid(), amount: z.number().int().min(-100000).max(100000) }),
@@ -86,12 +76,6 @@ Deno.serve(async (req) => {
   };
 
   try {
-    if (body.action === "award_xp") {
-      const amount = XP_ACTIONS[body.reason];
-      const progress = await addXp(caller.id, amount);
-      return json({ awarded: amount, ...progress });
-    }
-
     if (body.action === "claim_daily_reward") {
       // Server date only — a client-supplied day is never trusted.
       const today = new Date().toISOString().slice(0, 10);

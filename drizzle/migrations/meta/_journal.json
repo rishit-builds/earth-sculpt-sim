@@ -8,6 +8,13 @@
       "when": 1791136361904,
       "tag": "0000_discord_deliveries_and_feedback_triage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796978433871,
+      "tag": "0001_secure_progression_and_community_likes",
+      "breakpoints": true
     }
   ]
 }
