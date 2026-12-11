@@ -2,3 +2,4 @@
 - Keep real-world location resolution in `src/lib/real-earth-locations.ts` and render location-specific environmental dressing through a reusable React Three Fiber scene component; this preserves existing Explore URLs and the dedicated Dudhsagar scene while avoiding duplicated terrain logic.
 - Keep donation and progression writes server-trusted; browser clients must not write values that can award rewards.
 - Expose community likes through authenticated per-screenshot summaries, not raw liker identities, so counts remain visible without exposing individual activity.
+- In development, route JSX through `src/lib/r3f-jsx-dev-runtime.ts` so preview source tags are removed from React Three Fiber host objects only; extend its host-element list when adding Three.js JSX tags because hyphenated metadata is treated as a nested object path.
