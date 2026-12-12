@@ -3,3 +3,4 @@
 - Keep donation and progression writes server-trusted; browser clients must not write values that can award rewards.
 - Expose community likes through authenticated per-screenshot summaries, not raw liker identities, so counts remain visible without exposing individual activity.
 - In development, route JSX through `src/lib/r3f-jsx-dev-runtime.ts` so preview source tags are removed from React Three Fiber host objects only; extend its host-element list when adding Three.js JSX tags because hyphenated metadata is treated as a nested object path.
+- Keep global location-to-print calculations in pure utilities and network lookups in client helpers; preserve the existing freeform terrain/export workflow by keeping this print path additive.
