@@ -30,7 +30,10 @@ export async function searchPhotonPlaces(query: string, signal: AbortSignal): Pr
   if (!response.ok) throw new Error("Place search is temporarily unavailable.");
   const payload = (await response.json()) as PhotonResponse;
   return (payload.features ?? []).flatMap((feature) => {
-    const [lon, lat] = feature.geometry?.coordinates ?? [];
+    const coordinates = feature.geometry?.coordinates;
+    if (!Array.isArray(coordinates) || coordinates.length < 2) return [];
+    const lon = coordinates[0];
+    const lat = coordinates[1];
     const properties = feature.properties ?? {};
     if (typeof lon !== "number" || typeof lat !== "number" || !Number.isFinite(lon) || !Number.isFinite(lat)) return [];
     const name = [properties.name, properties.city, properties.town, properties.village]
